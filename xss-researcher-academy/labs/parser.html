@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Observe HTML fragment parsing and harmless XSS execution proofs in a local lab.">
+  <title>Parser Lab — XSS Researcher Academy</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/lab.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="XSS Researcher Academy lab home"><img src="/assets/favicon.svg" alt="" width="32" height="32"><span>XSS Researcher <strong>Academy</strong></span></a>
+    <nav class="desktop-nav" aria-label="Laboratory navigation"><a href="/">Overview</a><a href="/labs/parser.html" aria-current="page">Parser lab</a><a href="/labs/dom.html">DOM lab</a></nav>
+    <span class="local-badge"><span class="status-dot" aria-hidden="true"></span>Local only</span>
+    <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Mobile laboratory navigation"><a href="/">Overview</a><a href="/labs/parser.html" aria-current="page">Parser lab</a><a href="/labs/dom.html">DOM lab</a></nav></details>
+  </header>
+
+  <main class="lab-page">
+    <div class="lab-title">
+      <div><p class="kicker">Lab 01 · Browser interpretation</p><h1>HTML fragment parsing</h1></div>
+      <p>Predict the result before you run each experiment. Execution evidence is limited to a local counter.</p>
+    </div>
+
+    <div class="workbench">
+      <aside class="panel experiment-panel" aria-labelledby="experiments-title">
+        <div class="panel-heading"><h2 id="experiments-title">Experiments</h2><span class="mono">06 CASES</span></div>
+        <div class="example-list">
+          <button type="button" class="example active" data-example="encoded"><span>01</span><span><strong>Encoded markup</strong><small>Character references stay text</small></span></button>
+          <button type="button" class="example" data-example="event"><span>02</span><span><strong>Event handler</strong><small>Fragment-created img executes</small></span></button>
+          <button type="button" class="example" data-example="script"><span>03</span><span><strong>Script element</strong><small>innerHTML does not execute it</small></span></button>
+          <button type="button" class="example" data-example="safe"><span>04</span><span><strong>Safe text sink</strong><small>textContent creates no elements</small></span></button>
+          <button type="button" class="example" data-example="textarea"><span>05</span><span><strong>RCDATA fragment</strong><small>A textarea is not a server reflection</small></span></button>
+          <button type="button" class="example" data-example="table"><span>06</span><span><strong>Foster parenting</strong><small>Tree construction relocates nodes</small></span></button>
+        </div>
+        <div class="expectation"><span class="mono">EXPECTED</span><p id="expectation">A single text node is created. No image element exists and the proof counter remains zero.</p></div>
+      </aside>
+
+      <section class="panel control-panel" aria-labelledby="input-title">
+        <div class="panel-heading"><h2 id="input-title">Input & rendering</h2><span class="risk-badge">Unsafe by design</span></div>
+        <form id="parser-form">
+          <label for="payload">Markup or text input</label>
+          <textarea id="payload" name="payload" rows="8" spellcheck="false" required></textarea>
+          <div class="field-row">
+            <div><label for="context">Context element</label><select id="context" name="context"><option value="div">div</option><option value="textarea">textarea (RCDATA)</option><option value="title">title (RCDATA)</option></select></div>
+            <div><label for="sink">DOM sink</label><select id="sink" name="sink"><option value="innerHTML">innerHTML</option><option value="textContent">textContent</option></select></div>
+          </div>
+          <div class="actions"><button class="button primary" type="submit">Run experiment</button><button class="button secondary" id="reset" type="button">Reset</button></div>
+        </form>
+        <div class="preview-heading"><h3>Live preview</h3><span class="mono">DETACHED → ATTACHED</span></div>
+        <div id="preview" class="preview" aria-label="Rendered experiment preview"><p class="empty-state">Run an experiment to attach the parsed fragment.</p></div>
+      </section>
+
+      <aside class="panel evidence-panel" aria-labelledby="evidence-title">
+        <div class="panel-heading"><h2 id="evidence-title">Evidence</h2><span class="live-label"><span class="status-dot" aria-hidden="true"></span>Observing</span></div>
+        <div class="proof-meter"><span>Harmless proofs observed</span><output id="proof-count" aria-live="polite">0</output></div>
+        <section><h3>Serialized DOM</h3><pre id="serialized" class="evidence-box">No fragment rendered.</pre></section>
+        <section><h3>Node tree</h3><pre id="node-tree" class="evidence-box">No nodes to inspect.</pre></section>
+        <section><h3>Event log</h3><ol id="event-log" class="event-log" aria-live="polite"><li>Awaiting input.</li></ol></section>
+      </aside>
+    </div>
+
+    <section class="lab-notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Research notes</h2>
+      <div><p><strong>Decoding is not re-tokenization.</strong> When <code>&amp;lt;</code> becomes a literal <code>&lt;</code> in a text token, the browser does not feed that character back into tag-open state.</p><p><strong>Fragment context differs from document reflection.</strong> An end tag injected into a server-rendered <code>&lt;textarea&gt;</code> can close it. The same string assigned to <code>textarea.innerHTML</code> does not escape into a parent document.</p><p><strong>Script non-execution is not a sanitizer.</strong> Event handlers and other active content still require safe DOM APIs or a well-maintained HTML sanitizer when rich HTML is intentional.</p></div>
+    </section>
+  </main>
+  <footer><span>Parser lab · Harmless execution proofs only</span><a href="/labs/dom.html">Next: DOM source-to-sink lab →</a></footer>
+  <script type="module" src="/assets/parser.js"></script>
+</body>
+</html>

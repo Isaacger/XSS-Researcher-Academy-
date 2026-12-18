@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare vulnerable and safe DOM XSS sinks using a local location.hash data flow.">
+  <title>DOM Lab — XSS Researcher Academy</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/lab.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="XSS Researcher Academy lab home"><img src="/assets/favicon.svg" alt="" width="32" height="32"><span>XSS Researcher <strong>Academy</strong></span></a>
+    <nav class="desktop-nav" aria-label="Laboratory navigation"><a href="/">Overview</a><a href="/labs/parser.html">Parser lab</a><a href="/labs/dom.html" aria-current="page">DOM lab</a></nav>
+    <span class="local-badge"><span class="status-dot" aria-hidden="true"></span>Local only</span>
+    <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Mobile laboratory navigation"><a href="/">Overview</a><a href="/labs/parser.html">Parser lab</a><a href="/labs/dom.html" aria-current="page">DOM lab</a></nav></details>
+  </header>
+
+  <main class="lab-page">
+    <div class="lab-title">
+      <div><p class="kicker">Lab 02 · DOM-based XSS</p><h1>One source. Two sinks.</h1></div>
+      <p>Render identical attacker-controlled input through an HTML-parsing sink and a text-only sink. Compare the resulting DOM.</p>
+    </div>
+
+    <section class="flow-strip" aria-label="DOM XSS data flow"><span><small>SOURCE</small><code>location.hash</code></span><b aria-hidden="true">→</b><span><small>TRANSFORMATION</small><code>slice(1) → decodeURIComponent</code></span><b aria-hidden="true">→</b><span><small>SINK</small><code id="active-sink">Not selected</code></span></section>
+
+    <div class="dom-workbench">
+      <section class="panel dom-controls" aria-labelledby="dom-input-title">
+        <div class="panel-heading"><h2 id="dom-input-title">Controlled input</h2><span class="risk-badge">Local proof</span></div>
+        <label for="dom-payload">Hash value</label>
+        <textarea id="dom-payload" rows="6" spellcheck="false"></textarea>
+        <div class="actions wrap"><button type="button" class="button secondary" id="load-example">Load harmless example</button><button type="button" class="button secondary" id="clear-dom">Clear</button></div>
+        <div class="sink-actions">
+          <button type="button" class="sink-button vulnerable" id="render-html"><span class="mono">VULNERABLE SINK</span><strong>Render with innerHTML</strong><small>Parses markup and creates active elements</small></button>
+          <button type="button" class="sink-button safe" id="render-text"><span class="mono">SAFE TEXT SINK</span><strong>Render with textContent</strong><small>Creates a text node without parsing markup</small></button>
+        </div>
+        <div class="proof-meter"><span>Harmless proofs observed</span><output id="proof-count" aria-live="polite">0</output></div>
+      </section>
+
+      <section class="panel dom-output" aria-labelledby="dom-output-title">
+        <div class="panel-heading"><h2 id="dom-output-title">Render target</h2><span id="mode-label" class="mode-label">No sink selected</span></div>
+        <div id="dom-preview" class="preview large"><p class="empty-state">Choose a sink to render the current hash value.</p></div>
+        <h3>Serialized target</h3><pre id="dom-serialized" class="evidence-box">No output rendered.</pre>
+        <h3>Node tree</h3><pre id="dom-tree" class="evidence-box">No nodes to inspect.</pre>
+      </section>
+
+      <aside class="panel trace-panel" aria-labelledby="trace-title">
+        <div class="panel-heading"><h2 id="trace-title">Trace checklist</h2><span class="mono">MANUAL FIRST</span></div>
+        <ol class="trace-list"><li><strong>Identify the source.</strong><span>The URL fragment is attacker-controlled and is not sent to the server in the HTTP request.</span></li><li><strong>Follow transformations.</strong><span><code>slice(1)</code> removes the leading <code>#</code> and <code>decodeURIComponent</code> decodes valid percent-encoded sequences. Neither step sanitises HTML.</span></li><li><strong>Classify the sink.</strong><span><code>innerHTML</code> invokes fragment parsing. <code>textContent</code> does not.</span></li><li><strong>Verify execution.</strong><span>The event handler calls only the local proof function. No data leaves the page.</span></li><li><strong>State the fix.</strong><span>Use a text-only sink for plain text. If rich HTML is required, apply a maintained allowlist sanitizer appropriate to the trust boundary.</span></li></ol>
+        <div class="expectation"><span class="mono">EXPECTED</span><p>The HTML sink creates an image and increments the counter after its error event. The text sink displays the same characters literally and never increments the counter.</p></div>
+      </aside>
+    </div>
+  </main>
+  <footer><a href="/labs/parser.html">← Previous: Parser lab</a><span>DOM lab · No network callbacks</span></footer>
+  <script type="module" src="/assets/dom.js"></script>
+</body>
+</html>
